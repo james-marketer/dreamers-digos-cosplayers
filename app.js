@@ -551,7 +551,10 @@ function starWelcome(names) {
 function checkNewDreamers() {
   const SEEN = 'dreamers_welcomed_v1', DAYS3 = 3 * 24 * 3600 * 1000;
   const demo = new URLSearchParams(location.search).get('newdreamer');
-  if (demo) { starWelcome([demo]); return; }
+  if (demo !== null) {
+    const latest = (allList || []).slice().sort((x, y) => (y.joined || 0) - (x.joined || 0))[0];
+    starWelcome([demo && demo !== '1' ? demo : (latest ? latest.name : 'New Dreamer')]); return;
+  }
   if (!allList || !allList.length) return;
   let seen = [];
   try { seen = JSON.parse(localStorage.getItem(SEEN) || '[]') || []; } catch (e) {}
