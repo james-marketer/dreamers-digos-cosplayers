@@ -364,3 +364,5 @@ footer{padding-bottom:80px}
 .pfblock .pre{white-space:pre-line}
 .pfblock .rtxt{color:var(--lav)}
 @media (prefers-reduced-motion:reduce){.stage .orbit,.stage .it i{animation:none}}
+
+#pfPers{white-space:pre-line}

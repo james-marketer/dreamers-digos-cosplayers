@@ -21,6 +21,17 @@ window.DREAMERS_CONFIG = {
     "Yuichikaii": "featured/dreamer-11.jpg",
     "Rae/Luna": "featured/dreamer-12.jpg"
   },
+  // Sponsor profiles for Dreamers (matched by name). Fields: personality (text), email, reach (text), link (https URL),
+  // photos (list of files in "featured"), replacePhotos: true = use ONLY these photos, otherwise they are added after the sheet photos.
+  PROFILES: {
+    "brie elle": {
+      personality: "Hello I'm Brie elle, a person that enjoys exploring different forms of art, fashion, and self-expression. I love taking photographs just as much as I enjoy being in front of the camera. I also have an interest in drawing, styling outfits, makeup, and putting together unique looks that reflect my personality.\n\nI enjoy bringing my favorite characters to life through makeup, and styling. My cosplay journey started in 2020, continued in 2025, and has recently become part of my life again in 2026.\n\nI love being creative, trying new things, and finding ways to recreate characters using what I already have. I may still be growing as a cosplayer but I am always excited to learn, improve, and meet people who share the same interests.",
+      email: "Briellewinx888@gmail.com",
+      link: "https://www.facebook.com/brielle.io",
+      photos: ["featured/brie-1.jpg","featured/brie-2.jpg","featured/brie-3.jpg","featured/brie-4.jpg","featured/brie-5.jpg","featured/brie-6.jpg","featured/brie-7.jpg","featured/brie-8.jpg","featured/brie-9.jpg","featured/brie-10.jpg","featured/brie-11.jpg"],
+      replacePhotos: true
+    }
+  },
   // Points ranking (leaderboard + top-7 carousel). Set RANKING_ACTIVE to false to switch it off.
   RANKING_ACTIVE: true,
   // Sample points for testing only. Keep false so only real points from the sheet are used.

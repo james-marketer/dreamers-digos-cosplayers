@@ -179,7 +179,7 @@ $('#carPrev').addEventListener('click', () => spin(-1));
 $('#carNext').addEventListener('click', () => spin(1));
 function manualMembers() {
   return ((window.DREAMERS_CONFIG || {}).MEMBERS || []).filter(m => m && m.name).map(m => ({
-    name: m.name, character: m.character || '', details: m.details || '', facebook: m.facebook || '', personality: m.personality || '', email: m.email || '', reach: m.reach || '',
+    name: m.name, character: m.character || '', details: m.details || '', facebook: m.facebook || '', personality: m.personality || '', email: m.email || '', reach: m.reach || '', link: m.link || '',
     photos: [m.photo].concat(m.photos || []).filter(Boolean)
   }));
 }
@@ -250,7 +250,7 @@ async function loadMembers() {
     const pr = new Map(Object.entries(CFG.PROFILES || {}).map(([k, v]) => [norm(k), v]));
     const withProfile = m => {
       const p = pr.get(norm(m.name)); if (!p) return m;
-      return Object.assign({}, m, { personality: p.personality || m.personality, email: p.email || m.email, reach: p.reach || m.reach, photos: (m.photos || []).concat(p.photos || []) });
+      return Object.assign({}, m, { personality: p.personality || m.personality, email: p.email || m.email, reach: p.reach || m.reach, link: p.link || m.link || '', photos: p.replacePhotos && (p.photos || []).length ? p.photos.slice() : (m.photos || []).concat(p.photos || []) });
     };
     const all = manual.concat(((d && d.members) || []).filter(m => m && m.name && !have.has(norm(m.name))).map(pick).map(withProfile));
     allList = all;
@@ -315,10 +315,12 @@ function pfOpen(m, opener) {
   const pers = m.personality || (m.details ? (m.details.length > 240 ? m.details.slice(0, 237) + '…' : m.details) : '');
   $('#pfPers').textContent = pers; $('#pfPersBox').hidden = !pers;
   $('#pfChr').textContent = m.character || ''; $('#pfChrBox').hidden = !m.character;
+  const link = /^https:\/\/(www\.|m\.)?(facebook|fb|instagram)\.com\//i.test(m.link || '') ? m.link : '';
   const email = /^[^\s@"<>]+@[^\s@"<>]+\.[^\s@"<>]+$/.test(m.email || '') ? m.email : '';
   $('#pfReach').innerHTML = (email ? `<p><a class="btn" href="mailto:${esc(email)}">✉ ${esc(email)}</a></p>` : '')
     + (m.reach ? `<p class="rtxt">${esc(m.reach)}</p>` : '')
-    + (!email && !m.reach ? `<p class="muted">Sponsors and partners: reach this Dreamer through Yume Sanctuary.</p><p><a class="btn ghost" href="${esc(CFG.FACEBOOK_URL || 'https://www.facebook.com/yumesanctuarydigos')}" target="_blank" rel="noopener noreferrer">Message Yume Sanctuary ↗</a></p>` : '');
+    + (link ? `<p><a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Facebook ↗</a></p>` : '')
+    + (!email && !m.reach && !link ? `<p class="muted">Sponsors and partners: reach this Dreamer through Yume Sanctuary.</p><p><a class="btn ghost" href="${esc(CFG.FACEBOOK_URL || 'https://www.facebook.com/yumesanctuarydigos')}" target="_blank" rel="noopener noreferrer">Message Yume Sanctuary ↗</a></p>` : '');
   pfRender(); pf.hidden = false; document.body.style.overflow = 'hidden'; pf.scrollTop = 0; pf.querySelector('.modal-box').scrollTop = 0;
   pf.querySelector('[data-close]').focus();
 }
