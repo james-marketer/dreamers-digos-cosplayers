@@ -674,14 +674,12 @@ function checkNewDreamers() {
     const hit = demo && demo !== '1' ? (allList || []).find(m => norm(m.name) === norm(demo)) : latest;
     starWelcome([hit ? { name: hit.name, photo: (hit.photos || [])[0] } : { name: demo && demo !== '1' ? demo : 'New Dreamer' }]); return;
   }
+  if (new URLSearchParams(location.search).has('nointro')) return;
   if (!allList || !allList.length) return;
-  let seen = [];
-  try { seen = JSON.parse(localStorage.getItem(SEEN) || '[]') || []; } catch (e) {}
-  const done = new Set(seen);
-  // only Dreamers who joined within the last 3 days, and only once per browser
-  const fresh = allList.filter(m => m.joined && Date.now() - m.joined < DAYS3 && Date.now() >= m.joined && !done.has(norm(m.name)));
-  if (!fresh.length) return;
-  fresh.forEach(m => done.add(norm(m.name)));
-  try { localStorage.setItem(SEEN, JSON.stringify(Array.from(done))); } catch (e) {}
-  starWelcome(fresh.map(m => ({ name: m.name, photo: (m.photos || [])[0] })));
+  // plays on every visit: the Dreamers who joined in the last 3 days (up to 3), otherwise the newest Dreamer
+  const byNew = allList.filter(m => m.joined).sort((x, y) => y.joined - x.joined);
+  let pick = byNew.filter(m => Date.now() - m.joined < DAYS3 && Date.now() >= m.joined);
+  if (!pick.length && byNew.length) pick = [byNew[0]];
+  if (!pick.length) return;
+  starWelcome(pick.map(m => ({ name: m.name, photo: (m.photos || [])[0] })));
 }
