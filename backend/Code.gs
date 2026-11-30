@@ -93,7 +93,30 @@ function openPointsPanel() {
   SpreadsheetApp.getUi().showModelessDialog(html, 'Dreamers points');
 }
 
+// Add any approved Dreamer who is not yet in the Points tab (names matched ignoring case/spaces/punctuation).
+function syncPointsNames_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = pointsSheet_(), d = ss.getSheetByName(SHEET_NAME);
+  if (!d) return;
+  const norm = function (s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ''); };
+  const col = sh.getRange(1, 1, sh.getMaxRows(), 1).getValues();
+  const have = {};
+  let last = 1;
+  col.forEach(function (r, i) { if (String(r[0]).trim()) { have[norm(r[0])] = 1; last = i + 1; } });
+  const add = [];
+  d.getDataRange().getValues().slice(1).forEach(function (r) {
+    if (String(r[COL.STATUS - 1]).toLowerCase() === 'approved' && r[1]) {
+      const n = String(r[1]).trim();
+      if (!have[norm(n)]) { have[norm(n)] = 1; add.push(n); }
+    }
+  });
+  if (add.length) {
+    sh.getRange(last + 1, 1, add.length, 1).setValues(add.map(function (n) { return [n]; }));
+    sh.getRange(last + 1, 2, add.length, 5).setValue(0);
+  }
+}
+
 function getPanelData() {
+  syncPointsNames_();
   const rows = pointsSheet_().getDataRange().getValues();
   const out = [];
   for (let i = 1; i < rows.length; i++) {
