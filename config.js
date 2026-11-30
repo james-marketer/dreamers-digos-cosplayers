@@ -24,6 +24,13 @@ window.DREAMERS_CONFIG = {
   // Sponsor profiles for Dreamers (matched by name). Fields: personality (text), email, reach (text), link (https URL),
   // photos (list of files in "featured"), replacePhotos: true = use ONLY these photos, otherwise they are added after the sheet photos.
   PROFILES: {
+    "emi": {
+      personality: "Hello! I'm a 15 year old cosplayer named Emi Haevenly. I used to be timid, insecure and afraid to socialize, and I still am a little, but since I started cosplaying I feel much less scared and nervous about being myself. I started cosplaying around May, and my very first cosplay was Waguri during Cosmicon. I had a blast! I have the most supportive uncle, mom, and friends since I started.\n\nI started cosplaying because I want to inspire kids and other people to pursue their dreams. I want to become a well known and skilled cosplayer and makeup artist who can eventually make a living from it. One day I want to be invited to events as a judge or guest cosplayer, so at every convention I do my absolute best and save up for my wigs and costumes (mostly rentals for now).\n\nI'm also an artist! I recently started painting again and I'm thinking of taking painting commissions or selling my paintings to fund my cosplay hobby. I'm taking one little step at a time. In short: a 15 year old student, artist and newbie cosplayer dreaming of becoming a skilled, well known cosplayer. Thank you!",
+      email: "haevenlyemi@gmail.com",
+      link: "https://www.facebook.com/profile.php?id=61591772930292",
+      photos: ["featured/emi-1.jpg","featured/emi-2.jpg","featured/emi-3.jpg","featured/emi-4.jpg","featured/emi-5.jpg","featured/emi-6.jpg","featured/emi-7.jpg","featured/emi-8.jpg","featured/emi-9.jpg","featured/emi-10.jpg"],
+      replacePhotos: true
+    },
     "brie elle": {
       personality: "Hello I'm Brie elle, a person that enjoys exploring different forms of art, fashion, and self-expression. I love taking photographs just as much as I enjoy being in front of the camera. I also have an interest in drawing, styling outfits, makeup, and putting together unique looks that reflect my personality.\n\nI enjoy bringing my favorite characters to life through makeup, and styling. My cosplay journey started in 2020, continued in 2025, and has recently become part of my life again in 2026.\n\nI love being creative, trying new things, and finding ways to recreate characters using what I already have. I may still be growing as a cosplayer but I am always excited to learn, improve, and meet people who share the same interests.",
       email: "Briellewinx888@gmail.com",
