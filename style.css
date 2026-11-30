@@ -385,7 +385,6 @@ footer{padding-bottom:80px}
 .intro .card b{display:block;margin-top:14px;font:900 italic clamp(26px,6.5vw,70px)/1.05 Anton,Impact,"Arial Black",sans-serif;text-transform:uppercase;color:#fff;transform:skewX(-8deg);text-shadow:4px 4px 0 #7b3fe4,0 0 30px rgba(255,233,168,.7);word-break:break-word}
 .intro .tag{position:absolute;left:0;right:0;bottom:3%;text-align:center;color:#ffe9a8;font:700 clamp(13px,2.6vw,24px) Quicksand,sans-serif;letter-spacing:.35em;opacity:0;animation:txtIn .8s ease 3.9s both}
 .intro .flash{position:absolute;inset:0;background:#fff;opacity:0;animation:flash .7s ease 2.7s both}
-.intro .skip{position:absolute;right:18px;bottom:18px;z-index:3;padding:8px 16px;border-radius:999px;border:1px solid rgba(190,170,255,.5);background:rgba(24,14,62,.8);color:#cdbdff;cursor:pointer;font:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes linesIn{from{opacity:0}to{opacity:1}}
 @keyframes inFade{from{opacity:0}to{opacity:1}}

@@ -531,7 +531,7 @@ function starWelcome(people) {
   el.style.setProperty('--n', list.length);
   el.innerHTML = '<div class="lines"></div><div class="vig"></div>' +
     '<div class="t1"><span>A NEW DREAMER</span></div><div class="t2"><span>APPROACHES!</span></div>' +
-    '<div class="cards"></div><div class="tag">JOINED THE DREAMERS!</div><div class="flash"></div><button class="skip" type="button" hidden>Skip</button>';
+    '<div class="cards"></div><div class="tag">JOINED THE DREAMERS!</div><div class="flash"></div>';
   const cards = el.querySelector('.cards');
   list.forEach((p, k) => {
     const c = document.createElement('div'); c.className = 'card'; c.style.setProperty('--k', k);
@@ -547,12 +547,8 @@ function starWelcome(people) {
   const close = () => {
     if (closed) return; closed = true;
     el.classList.add('out');
-    setTimeout(() => { el.remove(); html.style.overflow = prev; document.body.style.overflow = ''; document.removeEventListener('keydown', onKey); }, 700);
+    setTimeout(() => { el.remove(); html.style.overflow = prev; document.body.style.overflow = ''; }, 700);
   };
-  const onKey = e => { if (e.key === 'Escape' && !el.querySelector('.skip').hidden) close(); };
-  document.addEventListener('keydown', onKey);
-  const sk = el.querySelector('.skip'); sk.onclick = close;
-  setTimeout(() => { sk.hidden = false; }, 3000);
   setTimeout(close, 8000);
 }
 function checkNewDreamers() {
