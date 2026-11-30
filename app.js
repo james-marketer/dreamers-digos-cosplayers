@@ -274,6 +274,7 @@ async function loadMembers() {
     build(data);
     if (JSON.stringify(members) !== shown) showRoster();
     renderBoard(totalAll);
+    checkNewDreamers();
   } catch (e) {
     if (!shown) { build(null); showRoster(); }
   }
@@ -520,3 +521,35 @@ new MutationObserver(() => { if (_ok.classList.contains('ok')) burst(); }).obser
   addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) close(); });
   if (location.hash === '#about') open(null);
 })();
+
+/* Shooting star: announces a Dreamer who joined since this browser last looked */
+function starWelcome(names) {
+  const q = names.slice(0, 3);
+  const go = () => {
+    const n = q.shift(); if (!n) return;
+    const el = document.createElement('div');
+    el.className = 'shoot';
+    el.innerHTML = '<i class="trail"></i><i class="head"></i><span class="msg"><small>✨ A new Dreamer has arrived</small><b></b></span>';
+    el.querySelector('b').textContent = n;
+    el.setAttribute('role', 'status');
+    document.body.appendChild(el);
+    const done = () => { el.remove(); go(); };
+    el.addEventListener('animationend', e => { if (e.target === el) done(); });
+    setTimeout(() => { if (el.isConnected) done(); }, 7500);
+  };
+  go();
+}
+function checkNewDreamers() {
+  const SEEN = 'dreamers_seen_v1';
+  const demo = new URLSearchParams(location.search).get('newdreamer');
+  if (demo) { starWelcome([demo]); return; }
+  if (!allList || !allList.length) return;
+  const names = allList.map(m => m.name);
+  let seen = null;
+  try { seen = JSON.parse(localStorage.getItem(SEEN) || 'null'); } catch (e) {}
+  try { localStorage.setItem(SEEN, JSON.stringify(names)); } catch (e) {}
+  if (!seen) return;
+  const old = new Set(seen.map(norm));
+  const fresh = names.filter(n => !old.has(norm(n)));
+  if (fresh.length) starWelcome(fresh);
+}
