@@ -523,16 +523,23 @@ new MutationObserver(() => { if (_ok.classList.contains('ok')) burst(); }).obser
 })();
 
 /* Shooting star: announces a Dreamer who joined since this browser last looked */
-function starWelcome(names) {
+function starWelcome(people) {
   if (document.querySelector('.intro')) return;
-  const list = names.slice(0, 3);
+  const list = people.slice(0, 3).map(p => typeof p === 'string' ? { name: p } : p);
   const el = document.createElement('div');
   el.className = 'intro'; el.setAttribute('role', 'status');
-  let sp = '';
-  for (let k = 0; k < 14; k++) sp += '<i style="--a:' + (k * 25.7).toFixed(1) + 'deg;--d:' + (90 + (k % 4) * 30) + 'px"></i>';
-  el.innerHTML = '<div class="comet"><div class="fly"><i class="tail"></i><i class="core"></i></div></div><div class="burst">' + sp + '</div><div class="txt"><small>✨ A new Dreamer has arrived ✨</small><div class="nm"></div></div><button class="skip" type="button" hidden>Skip</button>';
-  el.querySelector('.nm').innerHTML = list.map(n => '<b></b>').join('');
-  el.querySelectorAll('.nm b').forEach((b, k) => b.textContent = list[k]);
+  el.style.setProperty('--n', list.length);
+  el.innerHTML = '<div class="lines"></div><div class="vig"></div>' +
+    '<div class="t1"><span>A NEW DREAMER</span></div><div class="t2"><span>APPROACHES!</span></div>' +
+    '<div class="cards"></div><div class="tag">JOINED THE DREAMERS!</div><div class="flash"></div><button class="skip" type="button" hidden>Skip</button>';
+  const cards = el.querySelector('.cards');
+  list.forEach((p, k) => {
+    const c = document.createElement('div'); c.className = 'card'; c.style.setProperty('--k', k);
+    const ph = document.createElement('div'); ph.className = 'ph2';
+    if (p.photo) { const im = document.createElement('img'); im.alt = ''; im.src = p.photo; ph.appendChild(im); } else ph.classList.add('noimg');
+    const nm = document.createElement('b'); nm.textContent = p.name;
+    c.appendChild(ph); c.appendChild(nm); cards.appendChild(c);
+  });
   const html = document.documentElement, prev = html.style.overflow;
   html.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
   document.body.appendChild(el);
@@ -545,15 +552,16 @@ function starWelcome(names) {
   const onKey = e => { if (e.key === 'Escape' && !el.querySelector('.skip').hidden) close(); };
   document.addEventListener('keydown', onKey);
   const sk = el.querySelector('.skip'); sk.onclick = close;
-  setTimeout(() => { sk.hidden = false; }, 3500);
-  setTimeout(close, 7500);
+  setTimeout(() => { sk.hidden = false; }, 3000);
+  setTimeout(close, 8000);
 }
 function checkNewDreamers() {
   const SEEN = 'dreamers_welcomed_v1', DAYS3 = 3 * 24 * 3600 * 1000;
   const demo = new URLSearchParams(location.search).get('newdreamer');
   if (demo !== null) {
     const latest = (allList || []).slice().sort((x, y) => (y.joined || 0) - (x.joined || 0))[0];
-    starWelcome([demo && demo !== '1' ? demo : (latest ? latest.name : 'New Dreamer')]); return;
+    const hit = demo && demo !== '1' ? (allList || []).find(m => norm(m.name) === norm(demo)) : latest;
+    starWelcome([hit ? { name: hit.name, photo: (hit.photos || [])[0] } : { name: demo && demo !== '1' ? demo : 'New Dreamer' }]); return;
   }
   if (!allList || !allList.length) return;
   let seen = [];
@@ -564,5 +572,5 @@ function checkNewDreamers() {
   if (!fresh.length) return;
   fresh.forEach(m => done.add(norm(m.name)));
   try { localStorage.setItem(SEEN, JSON.stringify(Array.from(done))); } catch (e) {}
-  starWelcome(fresh.map(m => m.name));
+  starWelcome(fresh.map(m => ({ name: m.name, photo: (m.photos || [])[0] })));
 }
