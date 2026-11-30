@@ -524,20 +524,29 @@ new MutationObserver(() => { if (_ok.classList.contains('ok')) burst(); }).obser
 
 /* Shooting star: announces a Dreamer who joined since this browser last looked */
 function starWelcome(names) {
-  const q = names.slice(0, 3);
-  const go = () => {
-    const n = q.shift(); if (!n) return;
-    const el = document.createElement('div');
-    el.className = 'shoot';
-    el.innerHTML = '<i class="trail"></i><i class="head"></i><span class="msg"><small>✨ A new Dreamer has arrived</small><b></b></span>';
-    el.querySelector('b').textContent = n;
-    el.setAttribute('role', 'status');
-    document.body.appendChild(el);
-    const done = () => { el.remove(); go(); };
-    el.addEventListener('animationend', e => { if (e.target === el) done(); });
-    setTimeout(() => { if (el.isConnected) done(); }, 7500);
+  if (document.querySelector('.intro')) return;
+  const list = names.slice(0, 3);
+  const el = document.createElement('div');
+  el.className = 'intro'; el.setAttribute('role', 'status');
+  let sp = '';
+  for (let k = 0; k < 14; k++) sp += '<i style="--a:' + (k * 25.7).toFixed(1) + 'deg;--d:' + (90 + (k % 4) * 30) + 'px"></i>';
+  el.innerHTML = '<div class="comet"><div class="fly"><i class="tail"></i><i class="core"></i></div></div><div class="burst">' + sp + '</div><div class="txt"><small>✨ A new Dreamer has arrived ✨</small><div class="nm"></div></div><button class="skip" type="button" hidden>Skip</button>';
+  el.querySelector('.nm').innerHTML = list.map(n => '<b></b>').join('');
+  el.querySelectorAll('.nm b').forEach((b, k) => b.textContent = list[k]);
+  const html = document.documentElement, prev = html.style.overflow;
+  html.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
+  document.body.appendChild(el);
+  let closed = false;
+  const close = () => {
+    if (closed) return; closed = true;
+    el.classList.add('out');
+    setTimeout(() => { el.remove(); html.style.overflow = prev; document.body.style.overflow = ''; document.removeEventListener('keydown', onKey); }, 700);
   };
-  go();
+  const onKey = e => { if (e.key === 'Escape' && !el.querySelector('.skip').hidden) close(); };
+  document.addEventListener('keydown', onKey);
+  const sk = el.querySelector('.skip'); sk.onclick = close;
+  setTimeout(() => { sk.hidden = false; }, 3500);
+  setTimeout(close, 7500);
 }
 function checkNewDreamers() {
   const SEEN = 'dreamers_welcomed_v1', DAYS3 = 3 * 24 * 3600 * 1000;
