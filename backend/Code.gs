@@ -214,7 +214,7 @@ function doGet(e) {
       .filter(function (r) { return String(r[COL.STATUS - 1]).toLowerCase() === 'approved'; })
       .map(function (r) {
         return {
-          name: r[1], character: r[2], details: r[3], personality: String(r[COL.PERS - 1] || ''),
+          name: r[1], joined: (r[0] instanceof Date ? r[0].getTime() : 0), character: r[2], details: r[3], personality: String(r[COL.PERS - 1] || ''),
           email: String(r[COL.SHARE - 1]).toLowerCase() === 'yes' ? String(r[COL.EMAIL - 1] || '') : '',
           reach: String(r[COL.SHARE - 1]).toLowerCase() === 'yes' ? String(r[COL.REACH - 1] || '') : '',
           photos: String(r[7]).split(',').filter(String).map(function (id) {

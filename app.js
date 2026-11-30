@@ -540,16 +540,17 @@ function starWelcome(names) {
   go();
 }
 function checkNewDreamers() {
-  const SEEN = 'dreamers_seen_v1';
+  const SEEN = 'dreamers_welcomed_v1', DAYS3 = 3 * 24 * 3600 * 1000;
   const demo = new URLSearchParams(location.search).get('newdreamer');
   if (demo) { starWelcome([demo]); return; }
   if (!allList || !allList.length) return;
-  const names = allList.map(m => m.name);
-  let seen = null;
-  try { seen = JSON.parse(localStorage.getItem(SEEN) || 'null'); } catch (e) {}
-  try { localStorage.setItem(SEEN, JSON.stringify(names)); } catch (e) {}
-  if (!seen) return;
-  const old = new Set(seen.map(norm));
-  const fresh = names.filter(n => !old.has(norm(n)));
-  if (fresh.length) starWelcome(fresh);
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem(SEEN) || '[]') || []; } catch (e) {}
+  const done = new Set(seen);
+  // only Dreamers who joined within the last 3 days, and only once per browser
+  const fresh = allList.filter(m => m.joined && Date.now() - m.joined < DAYS3 && Date.now() >= m.joined && !done.has(norm(m.name)));
+  if (!fresh.length) return;
+  fresh.forEach(m => done.add(norm(m.name)));
+  try { localStorage.setItem(SEEN, JSON.stringify(Array.from(done))); } catch (e) {}
+  starWelcome(fresh.map(m => m.name));
 }
