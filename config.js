@@ -21,9 +21,9 @@ window.DREAMERS_CONFIG = {
     "Yuichikaii": "featured/dreamer-11.jpg",
     "Rae/Luna": "featured/dreamer-12.jpg"
   },
-  // Points ranking (leaderboard + top-7 carousel). Set RANKING_ACTIVE to true to switch it on.
-  RANKING_ACTIVE: false,
-  // Dry run: while the sheet has no points, show sample points (labelled "Preview"). Set false to use real points only.
-  RANKING_DEMO: true,
+  // Points ranking (leaderboard + top-7 carousel). Set RANKING_ACTIVE to false to switch it off.
+  RANKING_ACTIVE: true,
+  // Sample points for testing only. Keep false so only real points from the sheet are used.
+  RANKING_DEMO: false,
   EMAIL: ""           // e.g. "hello@example.com"
 };
