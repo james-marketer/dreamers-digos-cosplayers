@@ -70,7 +70,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt
 let members = [];
 const cardHtml = m => `
     <article class="card">
-      <div class="ph" data-i="${members.indexOf(m)}" style="background-image:url('${esc(m.photos[0] || '')}')" role="button" tabindex="0" aria-label="View photos of ${esc(m.name)}">
+      <div class="ph" data-i="${members.indexOf(m)}" style="background-image:url('${esc(m.photos[0] || '')}')" role="button" tabindex="0" aria-label="View ${esc(m.name)}'s profile">
         ${m.photos.length > 1 ? `<span class="count">+${m.photos.length - 1}</span>` : ''}
       </div>
       <div class="body">
@@ -179,7 +179,7 @@ $('#carPrev').addEventListener('click', () => spin(-1));
 $('#carNext').addEventListener('click', () => spin(1));
 function manualMembers() {
   return ((window.DREAMERS_CONFIG || {}).MEMBERS || []).filter(m => m && m.name).map(m => ({
-    name: m.name, character: m.character || '', details: m.details || '', facebook: m.facebook || '',
+    name: m.name, character: m.character || '', details: m.details || '', facebook: m.facebook || '', personality: m.personality || '', email: m.email || '', reach: m.reach || '',
     photos: [m.photo].concat(m.photos || []).filter(Boolean)
   }));
 }
@@ -247,7 +247,12 @@ async function loadMembers() {
       else ph.unshift(v);
       return Object.assign({}, m, { photos: ph });
     };
-    const all = manual.concat(((d && d.members) || []).filter(m => m && m.name && !have.has(norm(m.name))).map(pick));
+    const pr = new Map(Object.entries(CFG.PROFILES || {}).map(([k, v]) => [norm(k), v]));
+    const withProfile = m => {
+      const p = pr.get(norm(m.name)); if (!p) return m;
+      return Object.assign({}, m, { personality: p.personality || m.personality, email: p.email || m.email, reach: p.reach || m.reach, photos: (m.photos || []).concat(p.photos || []) });
+    };
+    const all = manual.concat(((d && d.members) || []).filter(m => m && m.name && !have.has(norm(m.name))).map(pick).map(withProfile));
     allList = all;
     members = applyRanking(all, d && d.ranking);
     const ab = $('#allBtn'); ab.hidden = !all.length; ab.textContent = 'View all Dreamers (' + all.length + ')';
@@ -282,14 +287,50 @@ $('#search').addEventListener('input', e => {
 /* Photo lightbox */
 const lb = $('#lb'), lbImg = lb.querySelector('img'); let lbSet = [], lbI = 0;
 function lbShow() { lbImg.src = lbSet[lbI]; lb.querySelectorAll('.lbn').forEach(b => b.hidden = lbSet.length < 2); }
-function lbOpen(i) { lbSet = members[i].photos.map(u => u.replace('sz=w800', 'sz=w1600')); lbI = 0; lb.hidden = false; lbShow(); }
+function lbOpenSet(photos, i) { lbSet = photos.map(u => u.replace('sz=w800', 'sz=w1600')); lbI = i || 0; lb.hidden = false; lbShow(); }
 function lbClose() { lb.hidden = true; lbImg.src = ''; }
-$('#grid').addEventListener('click', e => { const p = e.target.closest('.ph'); if (p) lbOpen(+p.dataset.i); });
-$('#grid').addEventListener('keydown', e => { if (e.key === 'Enter') { const p = e.target.closest('.ph'); if (p) lbOpen(+p.dataset.i); } });
+$('#grid').addEventListener('click', e => { const p = e.target.closest('.ph'); if (p) pfOpen(members[+p.dataset.i], p); });
+$('#grid').addEventListener('keydown', e => { if (e.key === 'Enter') { const p = e.target.closest('.ph'); if (p) pfOpen(members[+p.dataset.i], p); } });
 lb.querySelector('.lbx').onclick = lbClose;
 lb.querySelector('.prev').onclick = () => { lbI = (lbI + lbSet.length - 1) % lbSet.length; lbShow(); };
 lb.querySelector('.next').onclick = () => { lbI = (lbI + 1) % lbSet.length; lbShow(); };
 lb.addEventListener('click', e => { if (e.target === lb) lbClose(); });
+/* Dreamer profile popup: main photo in the middle, the other photos circling around it */
+const pf = $('#profile');
+let pfM = null, pfC = 0, pfOpener = null;
+const pfBg = u => `style="background-image:url('${esc(u)}')"`;
+function pfRender() {
+  const ph = pfM.photos, others = ph.map((u, i) => i).filter(i => i !== pfC).slice(0, 10), n = others.length;
+  const stage = $('#pfStage');
+  stage.className = 'stage' + (n ? '' : ' solo');
+  stage.innerHTML = '<div class="orbit">' + others.map((pi, k) => {
+    const a = k * 2 * Math.PI / n;
+    return `<button type="button" class="it" data-p="${pi}" style="left:${(50 + 38 * Math.sin(a)).toFixed(2)}%;top:${(50 - 38 * Math.cos(a)).toFixed(2)}%" aria-label="Show photo ${pi + 1}"><i ${pfBg(ph[pi])}></i></button>`;
+  }).join('') + `</div><button type="button" class="core" ${pfBg(ph[pfC] || '')} aria-label="View ${esc(pfM.name)} photo larger"></button>`;
+  $('#pfCount').textContent = ph.length > 1 ? 'Tap a floating photo to bring it to the middle. Tap the middle photo to enlarge.' : '';
+}
+function pfOpen(m, opener) {
+  pfM = m; pfC = 0; pfOpener = opener || null;
+  $('#pfName').textContent = m.name;
+  const pers = m.personality || (m.details ? (m.details.length > 240 ? m.details.slice(0, 237) + '…' : m.details) : '');
+  $('#pfPers').textContent = pers; $('#pfPersBox').hidden = !pers;
+  $('#pfChr').textContent = m.character || ''; $('#pfChrBox').hidden = !m.character;
+  const email = /^[^\s@"<>]+@[^\s@"<>]+\.[^\s@"<>]+$/.test(m.email || '') ? m.email : '';
+  $('#pfReach').innerHTML = (email ? `<p><a class="btn" href="mailto:${esc(email)}">✉ ${esc(email)}</a></p>` : '')
+    + (m.reach ? `<p class="rtxt">${esc(m.reach)}</p>` : '')
+    + (!email && !m.reach ? `<p class="muted">Sponsors and partners: reach this Dreamer through Yume Sanctuary.</p><p><a class="btn ghost" href="${esc(CFG.FACEBOOK_URL || 'https://www.facebook.com/yumesanctuarydigos')}" target="_blank" rel="noopener noreferrer">Message Yume Sanctuary ↗</a></p>` : '');
+  pfRender(); pf.hidden = false; document.body.style.overflow = 'hidden'; pf.scrollTop = 0; pf.querySelector('.modal-box').scrollTop = 0;
+  pf.querySelector('[data-close]').focus();
+}
+function pfClose() { pf.hidden = true; if ($('#roster').hidden) document.body.style.overflow = ''; if (pfOpener && document.contains(pfOpener)) pfOpener.focus(); }
+pf.addEventListener('click', e => {
+  if (e.target === pf || e.target.closest('[data-close]')) return pfClose();
+  const it = e.target.closest('.it'); if (it) { pfC = +it.dataset.p; return pfRender(); }
+  if (e.target.closest('.core')) lbOpenSet(pfM.photos, pfC);
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && !pf.hidden && lb.hidden) pfClose(); });
+
+
 addEventListener('keydown', e => {
   if (lb.hidden) return;
   if (e.key === 'Escape') lbClose();
@@ -297,14 +338,14 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') lb.querySelector('.next').click();
 });
 
-/* Photo handling: resize in the browser so uploads stay small; add up to 4, removable */
+/* Photo handling: resize in the browser so uploads stay small; add up to 10, removable */
 const photosIn = $('#photos'), previews = $('#previews');
 let photoData = [];
 function shrink(file) {
   return new Promise((res, rej) => {
     const img = new Image(), u = URL.createObjectURL(file);
     img.onload = () => {
-      const max = 1100, k = Math.min(1, max / Math.max(img.width, img.height));
+      const max = 1000, k = Math.min(1, max / Math.max(img.width, img.height));
       const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
       cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
       URL.revokeObjectURL(u); res(cv.toDataURL('image/jpeg', .8));
@@ -321,7 +362,7 @@ photosIn.addEventListener('change', async () => {
   const files = [...photosIn.files]; photosIn.value = '';
   try {
     for (const f of files) {
-      if (photoData.length >= 4) { setMsg('Maximum of 4 photos.', ''); break; }
+      if (photoData.length >= 10) { setMsg('Maximum of 10 photos.', ''); break; }
       if (!f.type.startsWith('image/')) continue;
       photoData.push(await shrink(f));
     }
@@ -354,6 +395,8 @@ form.addEventListener('submit', async ev => {
   if (!form.checkValidity()) { form.reportValidity(); return; }
   if (!photoData.length) return setMsg('Please add at least one photo as proof of a past cosplay.', 'err');
   if (!/^https?:\/\/(www\.|m\.|web\.)?(facebook|fb)\.com\//i.test(f.get('facebook'))) return setMsg('Please enter a valid Facebook link (facebook.com/…).', 'err');
+  const em = String(f.get('email') || '').trim();
+  if (f.get('share') && !em && !String(f.get('reach') || '').trim()) return setMsg('To show your contact info, please add an email or how sponsors can reach you.', 'err');
   const digits = String(f.get('phone')).replace(/\D/g, '');
   if (digits.length < 10 || digits.length > 13) return setMsg('Please enter a valid phone number.', 'err');
   if (!URL_) return setMsg('Demo mode: backend not connected yet, nothing was saved. See README.md.', 'err');
@@ -361,7 +404,8 @@ form.addEventListener('submit', async ev => {
   btn.disabled = true; setMsg('Sending your dream…', '');
   const payload = {
     name: f.get('name').trim(), character: f.get('character').trim(), details: f.get('details').trim(),
-    facebook: f.get('facebook').trim(), phone: String(f.get('phone')).trim(), photos: photoData
+    facebook: f.get('facebook').trim(), phone: String(f.get('phone')).trim(), photos: photoData,
+    personality: String(f.get('personality') || '').trim(), email: em, reach: String(f.get('reach') || '').trim(), share: f.get('share') ? 'yes' : 'no'
   };
   try {
     // text/plain avoids a CORS preflight, which Apps Script can't answer
@@ -441,44 +485,23 @@ function burst() {
 const _ok = $('#formMsg');
 new MutationObserver(() => { if (_ok.classList.contains('ok')) burst(); }).observe(_ok, { attributes: true, attributeFilter: ['class'] });
 
-/* Full roster popup: every Dreamer, A to Z. Tap one to see their photo and details. */
+/* Full roster popup: every Dreamer, A to Z. Tap one to open their profile. */
 (() => {
   const m = $('#roster'); let opener = null, sorted = [];
   const close = () => { m.hidden = true; document.body.style.overflow = ''; if (opener) opener.focus(); };
-  const top = () => { m.scrollTop = 0; m.querySelector('.modal-box').scrollTop = 0; };
-  const bg = u => `style="background-image:url('${esc(u)}')"`;
-  const showList = () => {
-    $('#rosterTitle').textContent = 'All Dreamers';
-    $('#rosterSub').textContent = sorted.length + ' Dreamers in Digos City, A to Z';
-    $('#rosterList').hidden = false; $('#rosterView').hidden = true; top();
-  };
-  const showOne = i => {
-    const p = sorted[i], v = $('#rosterView');
-    $('#rosterTitle').textContent = p.name; $('#rosterSub').textContent = '';
-    v.innerHTML = `<button type="button" class="btn ghost back">← All Dreamers</button>
-      <div class="pview"><div class="pbig" ${bg(p.photos[0] || '')} role="img" aria-label="Photo of ${esc(p.name)}"></div>
-      ${p.photos.length > 1 ? '<div class="pthumbs">' + p.photos.map((u, k) => `<button type="button" class="${k ? '' : 'on'}" ${bg(u)} aria-label="Photo ${k + 1}"></button>`).join('') + '</div>' : ''}
-      ${p.character ? `<h3 class="pchr">Past cosplay</h3><p class="chr2">${esc(p.character)}</p>` : ''}
-      ${p.details ? `<h3 class="pchr">About</h3><p>${esc(p.details)}</p>` : ''}
-      ${!p.character && !p.details ? '<p class="muted">A proud Dreamer of Digos Cosplayers.</p>' : ''}
-      </div>`;
-    $('#rosterList').hidden = true; v.hidden = false; top();
-  };
   $('#allBtn').addEventListener('click', e => {
     opener = e.currentTarget;
     sorted = allList.slice().sort((x, y) => x.name.localeCompare(y.name, undefined, { sensitivity: 'base', numeric: true }));
-    $('#rosterList').innerHTML = sorted.map((p, i) => `<li><button type="button" data-i="${i}"><span class="av" ${bg(p.photos[0] || '')}></span><span class="nm">${esc(p.name)}</span><span class="go">›</span></button></li>`).join('');
-    showList();
-    m.hidden = false; document.body.style.overflow = 'hidden'; m.querySelector('[data-close]').focus();
+    $('#rosterTitle').textContent = 'All Dreamers';
+    $('#rosterSub').textContent = sorted.length + ' Dreamers in Digos City, A to Z. Tap a name to see their profile.';
+    $('#rosterList').innerHTML = sorted.map((p, i) => `<li><button type="button" data-i="${i}"><span class="av" style="background-image:url('${esc(p.photos[0] || '')}')"></span><span class="nm">${esc(p.name)}</span><span class="go">›</span></button></li>`).join('');
+    m.hidden = false; document.body.style.overflow = 'hidden'; m.scrollTop = 0; m.querySelector('.modal-box').scrollTop = 0; m.querySelector('[data-close]').focus();
   });
   m.addEventListener('click', e => {
     if (e.target === m || e.target.closest('[data-close]')) return close();
-    const b = e.target.closest('#rosterList button'); if (b) return showOne(+b.dataset.i);
-    if (e.target.closest('.back')) return showList();
-    const t = e.target.closest('.pthumbs button');
-    if (t) { const v = $('#rosterView'); v.querySelector('.pbig').style.backgroundImage = t.style.backgroundImage; v.querySelectorAll('.pthumbs button').forEach(x => x.classList.toggle('on', x === t)); }
+    const b = e.target.closest('#rosterList button'); if (b) pfOpen(sorted[+b.dataset.i], b);
   });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden && pf.hidden && lb.hidden) close(); });
 })();
 
 /* Yume Sanctuary popup */

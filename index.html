@@ -11,18 +11,18 @@
 <meta property="og:description" content="A safe place to keep your dreams. Non-profit community organization, Digos City.">
 <meta property="og:image" content="https://james-marketer.github.io/dreamers-digos-cosplayers/logo.svg">
 <meta name="twitter:card" content="summary">
-<link rel="icon" href="logo.svg?v=44" type="image/svg+xml">
+<link rel="icon" href="logo.svg?v=45" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Quicksand:wght@400;500;600&family=Noto+Serif+JP:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=44">
+<link rel="stylesheet" href="style.css?v=45">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <canvas id="sky" aria-hidden="true"></canvas>
 
 <header class="nav">
-  <a class="brand" href="#top"><img src="logo.svg?v=44" alt="" width="40" height="40"><span>Dreamers</span></a>
+  <a class="brand" href="#top"><img src="logo.svg?v=45" alt="" width="40" height="40"><span>Dreamers</span></a>
   <button class="menu" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
   <nav id="nav">
     <a href="#members">Dreamers</a>
@@ -36,7 +36,7 @@
 <span id="top"></span>
   <!-- HERO -->
   <section class="hero">
-    <img class="logo" src="logo.svg?v=44" alt="Dreamers logo" width="200" height="200">
+    <img class="logo" src="logo.svg?v=45" alt="Dreamers logo" width="200" height="200">
     <p class="eyebrow">a Yume Sanctuary community</p>
     <h1>DIGOS COSPLAYERS</h1>
     <p class="tag">We are the <strong>Dreamers</strong> ✦ the cosplayers of Digos City, safe to keep our dreams.</p>
@@ -106,10 +106,21 @@
         <textarea name="details" required maxlength="600" rows="4" placeholder="Tell us about yourself, how long you've cosplayed, favorite series…"></textarea>
         <small id="cnt" class="cnt">0 / 600</small>
       </label>
-      <label>Proof of past cosplay * <small>(1 to 4 photos, tap to add more)</small>
+      <label>Proof of past cosplay * <small>(1 to 10 photos, tap to add more. More photos make your profile shine for sponsors!)</small>
         <input id="photos" type="file" accept="image/*" multiple>
       </label>
       <div id="previews" class="previews"></div>
+      <label>Your cosplay personality <small>(one short line sponsors will see)</small>
+        <input name="personality" maxlength="160" placeholder="e.g. Fierce on stage, goofy off it. I love bringing villains to life!">
+      </label>
+      <label>Email for sponsors <small>(optional)</small>
+        <input name="email" type="email" maxlength="120" placeholder="you@gmail.com" autocomplete="email">
+      </label>
+      <label>How sponsors can reach you <small>(optional)</small>
+        <input name="reach" maxlength="160" placeholder="e.g. Message me on Facebook or Instagram @yourname">
+      </label>
+      <label class="check"><input type="checkbox" name="share">
+        <span>Show my email and contact info on my public profile so sponsors can reach me. Optional: leave it unticked to keep them private.</span></label>
       <label>Facebook profile link *
         <input name="facebook" type="url" required placeholder="https://facebook.com/your.profile">
       </label>
@@ -136,6 +147,18 @@
   </nav>
   <p class="fcopy">© <span id="yr"></span> Yume Sanctuary · Digos Cosplayers (Dreamers)<br>Non-profit community organization · Digos City</p>
 </footer>
+
+<div id="profile" class="modal pf" role="dialog" aria-modal="true" aria-labelledby="pfName" hidden>
+  <div class="modal-box narrow">
+    <button type="button" class="modal-x" data-close aria-label="Close">×</button>
+    <div id="pfStage"></div>
+    <p id="pfCount" class="muted pfhint"></p>
+    <h2 id="pfName" class="pfname"></h2>
+    <div id="pfPersBox" class="pfblock"><h3>Cosplay personality</h3><p id="pfPers"></p></div>
+    <div id="pfChrBox" class="pfblock"><h3>Past cosplays</h3><p id="pfChr" class="pre"></p></div>
+    <div class="pfblock"><h3>How to reach</h3><div id="pfReach"></div></div>
+  </div>
+</div>
 
 <div id="roster" class="modal" role="dialog" aria-modal="true" aria-labelledby="rosterTitle" hidden>
   <div class="modal-box narrow">
@@ -329,7 +352,7 @@
   <button class="lbn next" aria-label="Next">›</button>
 </div>
 
-<script src="config.js?v=44"></script>
-<script src="app.js?v=44"></script>
+<script src="config.js?v=45"></script>
+<script src="app.js?v=45"></script>
 </body>
 </html>

@@ -8,8 +8,10 @@
  */
 const SHEET_NAME = 'Dreamers';
 const FOLDER_NAME = 'Dreamers Cosplay Proofs';
-const HEADERS = ['Timestamp', 'Cosplayer Name', 'Past Cosplay', 'Details', 'Facebook', 'Phone', 'Proof Photos', 'Photo IDs', 'Status'];
-const COL = { STATUS: 9 };
+const HEADERS = ['Timestamp', 'Cosplayer Name', 'Past Cosplay', 'Details', 'Facebook', 'Phone', 'Proof Photos', 'Photo IDs', 'Status', 'Sponsor Email', 'How To Reach', 'Personality', 'Show Contact? (Yes/No)'];
+// Columns J-M are the sponsor profile. Email and How To Reach are shown on the website ONLY when column M says Yes.
+const COL = { STATUS: 9, EMAIL: 10, REACH: 11, PERS: 12, SHARE: 13 };
+const MAX_PHOTOS = 10;
 
 // ---- Ranking ("Points" tab) ----
 // Each column of the Points tab holds POINTS (not counts). Use the Dreamers > Points panel menu
@@ -32,7 +34,15 @@ function sheet_() {
     sh.getRange(2, COL.STATUS, 1000).setDataValidation(
       SpreadsheetApp.newDataValidation().requireValueInList(['Pending', 'Approved', 'Rejected'], true).build());
   }
+  ensureColumns_(sh);
   return sh;
+}
+
+// Adds the sponsor-profile columns (J-M) to an existing sheet if they are missing.
+function ensureColumns_(sh) {
+  if (String(sh.getRange(1, COL.EMAIL).getValue()).trim()) return;
+  sh.getRange(1, COL.EMAIL, 1, 4).setValues([HEADERS.slice(COL.EMAIL - 1)]).setFontWeight('bold').setBackground('#2a1458').setFontColor('#ffffff');
+  sh.getRange(2, COL.SHARE, 1000).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Yes', 'No'], true).build());
 }
 
 function pointsSheet_() {
@@ -170,7 +180,10 @@ function doPost(e) {
     if (!/^https?:\/\/(www\.|m\.|web\.)?(facebook|fb)\.com\//i.test(fb)) return json_({ ok: false, error: 'Invalid Facebook link.' });
     const digits = phone.replace(/\D/g, '');
     if (digits.length < 10 || digits.length > 13) return json_({ ok: false, error: 'Invalid phone number.' });
-    const photos = (d.photos || []).slice(0, 4);
+    const photos = (d.photos || []).slice(0, MAX_PHOTOS);
+    const email = String(d.email || '').trim().slice(0, 120);
+    if (email && !/^[^s@]+@[^s@]+.[^s@]+$/.test(email)) return json_({ ok: false, error: 'Invalid email address.' });
+    const share = d.share === 'yes' && (email || String(d.reach || '').trim()) ? 'Yes' : 'No';
     if (!photos.length) return json_({ ok: false, error: 'At least one photo is required.' });
 
     const folder = folder_(), urls = [], ids = [];
@@ -184,7 +197,7 @@ function doPost(e) {
       urls.push(f.getUrl());
     });
 
-    sheet_().appendRow([new Date(), name, safe_(d.character, 400), details, fb, "'" + phone, urls.join('\n'), ids.join(','), 'Pending']);
+    sheet_().appendRow([new Date(), name, safe_(d.character, 400), details, fb, "'" + phone, urls.join('\n'), ids.join(','), 'Pending', safe_(email, 120), safe_(d.reach, 160), safe_(d.personality, 160), share]);
     return json_({ ok: true });
   } catch (err) {
     return json_({ ok: false, error: String(err.message || err) });
@@ -201,7 +214,9 @@ function doGet(e) {
       .filter(function (r) { return String(r[COL.STATUS - 1]).toLowerCase() === 'approved'; })
       .map(function (r) {
         return {
-          name: r[1], character: r[2], details: r[3],
+          name: r[1], character: r[2], details: r[3], personality: String(r[COL.PERS - 1] || ''),
+          email: String(r[COL.SHARE - 1]).toLowerCase() === 'yes' ? String(r[COL.EMAIL - 1] || '') : '',
+          reach: String(r[COL.SHARE - 1]).toLowerCase() === 'yes' ? String(r[COL.REACH - 1] || '') : '',
           photos: String(r[7]).split(',').filter(String).map(function (id) {
             return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w800';
           })

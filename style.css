@@ -338,3 +338,29 @@ footer{padding-bottom:80px}
 .pview .pchr{margin:14px 0 4px; font:700 .85rem "Quicksand",sans-serif; letter-spacing:.2em; text-transform:uppercase; color:var(--gold)}
 .pview p{margin:0 0 8px; color:var(--muted); white-space:pre-line}
 .pview .chr2{color:var(--ink)}
+
+/* Dreamer profile popup */
+.modal.pf{z-index:72}
+.lb{z-index:90}
+.pfname{text-align:center; margin:6px 0 14px; font-size:1.9rem; letter-spacing:.08em}
+.pfhint{text-align:center; font-size:.82rem; margin:6px 0 0}
+#pfStage{margin-top:6px}
+.stage{position:relative; width:min(100%,400px); aspect-ratio:1; margin:0 auto}
+.stage::before{content:""; position:absolute; inset:2%; border-radius:50%; background:radial-gradient(circle, rgba(142,90,255,.30), rgba(80,160,255,.08) 60%, transparent 72%); pointer-events:none}
+.stage::after{content:""; position:absolute; left:12%; top:12%; width:76%; height:76%; border-radius:50%; border:1px dashed rgba(190,170,255,.35); pointer-events:none}
+.stage .orbit{position:absolute; inset:0; animation:pfspin 80s linear infinite}
+.stage .it{position:absolute; width:19%; aspect-ratio:1; margin:-9.5% 0 0 -9.5%; padding:0; border:0; background:none; cursor:pointer}
+.stage .it i{display:block; width:100%; height:100%; border-radius:50%; border:2px solid rgba(255,233,168,.75); background:#1a1040 center 22%/cover; box-shadow:0 0 14px rgba(181,140,255,.6); animation:pfspin 80s linear infinite reverse; transition:transform .2s}
+.stage .it:hover i,.stage .it:focus-visible i{transform:scale(1.18)}
+.stage:hover .orbit,.stage:hover .it i{animation-play-state:paused}
+.stage .core{position:absolute; left:50%; top:50%; width:44%; aspect-ratio:1; margin:-22% 0 0 -22%; padding:0; border-radius:50%; border:3px solid var(--gold); background:#1a1040 center 22%/cover; box-shadow:0 0 44px rgba(181,140,255,.75); cursor:zoom-in}
+.stage.solo .core{width:62%; margin:-31% 0 0 -31%}
+@keyframes pfspin{to{transform:rotate(360deg)}}
+.pfblock{margin:14px 0; padding:14px 18px; border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.05)}
+.pfblock[hidden]{display:none}
+.pfblock h3{font:700 .82rem "Quicksand",sans-serif; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin:0 0 6px}
+.pfblock p{margin:0 0 8px; color:var(--ink)}
+.pfblock p.muted{color:var(--muted)}
+.pfblock .pre{white-space:pre-line}
+.pfblock .rtxt{color:var(--lav)}
+@media (prefers-reduced-motion:reduce){.stage .orbit,.stage .it i{animation:none}}
